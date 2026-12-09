@@ -1,63 +1,55 @@
 # PICK — Break the Autopilot
 
-A Next.js dashboard for noticing how *often* you reach for your phone, not just how long you're on it. See the full [product spec](#product-notes) below.
+A free phone pickup tracker: log every urge to check your phone and see the pattern behind it. "It's not how long. It's how often."
 
-## Run it locally
-
-This machine doesn't have Node.js installed yet, so install it first:
-
-1. Download the **LTS** installer from [nodejs.org](https://nodejs.org/) (or `winget install OpenJS.NodeJS.LTS` in PowerShell) and run it.
-2. Open a **new** terminal window (so it picks up the updated PATH) and confirm it worked:
-
-```bash
-node -v
-npm -v
-```
-
-Then, from this project folder:
+## Run locally
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm run build && npm start   # production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Deploy (Vercel)
 
-## Stack
-
-- **Next.js 14** (App Router) + **React 18** + **TypeScript**
-- **Tailwind CSS** for styling
-- **No backend, no database** — all pickup/focus-session data lives in the browser's `localStorage` (see `lib/storage.ts`). Refreshing the page keeps your data; "Reset all data" clears it.
-
-## Project structure
-
-```
-app/
-  layout.tsx        root layout, global styles
-  page.tsx           the dashboard — owns all state, wires components together
-  globals.css        Tailwind entrypoint + a couple of custom classes
-components/          presentational UI pieces (stats, charts, modals, overlays)
-lib/
-  types.ts           PickupEvent / FocusSession shapes
-  constants.ts        triggers, experiments, goal, trend window, storage keys
-  storage.ts          localStorage read/write helpers
-  stats.ts             pure derived-stat functions (gaps, streaks, trends, insights)
-  demoData.ts          generates a realistic simulated stretch of days, for demos
+```bash
+vercel --prod
 ```
 
-## Product notes
+Canonical URLs, sitemap and OG images use Vercel's production domain automatically (`VERCEL_PROJECT_PRODUCTION_URL`). Override with `NEXT_PUBLIC_SITE_URL`.
 
-**Core message:** It's not only how long you spend on your phone — it's how often you feel the urge to check it.
+## Structure
 
-**Important technical honesty:** a browser (and this web app) cannot detect real physical phone pickups. Every pickup here is logged manually — via the button, the `Space` key, or the "Load demo data" simulator. A future native Android/iOS app could use real device unlock events, subject to OS permissions.
+```
+app/(marketing)/   landing (/), /blog, /about, /faq, /privacy — server-rendered
+app/app/           /app — the tracker dashboard (client; data in localStorage)
+app/og, app/icons  generated OG images and PWA icons
+components/ui      Button, Card, Section, StatCard, BarChart…
+components/motion  Reveal (CSS + one IntersectionObserver), CountUp, Magnetic, SpotlightCard, SmoothScroll
+components/marketing, components/app   page sections and dashboard panels
+lib/design/tokens.ts   design tokens: colors (light/dark), type scale, radii, shadows, motion
+lib/stats.ts, lib/storage.ts   pickup maths and localStorage (unchanged keys)
+content/blog/*.mdx     blog posts
+public/sw.js           offline service worker
+```
 
-**What's on the dashboard:**
-- Today's pickup count vs. goal, longest/average gap between pickups, and an intentionality score — each with a trend badge vs. yesterday
-- A streak counter for consecutive days under your goal
-- An **Urge Map** — pickups bucketed by hour, so you can see your peak-risk windows
-- A **10-day trend chart** against your daily goal
-- Rule-based **AI insights** (peak trigger, riskiest hour, intentional vs. autopilot ratio, week-over-week change)
-- A **25-minute phone-down focus sprint** with a full-screen timer and completion feedback
-- A rotating **daily experiment** suggestion
+## Add a blog post
 
-This app never diagnoses addiction, gives medical advice, or shames the user for phone use — it's meant to build awareness, not guilt.
+Create `content/blog/<slug>.mdx` starting with:
+
+```js
+export const meta = {
+  title: "…",
+  seoTitle: "optional shorter <title>",
+  description: "140–160 chars",
+  date: "2026-12-09",
+  keywords: ["…"],
+  excerpt: "…",
+};
+```
+
+Then write Markdown with `##`/`###` headings (no `#` — the page renders the H1). It automatically gets a page, sitemap entry, OG image (`/og/blog/<slug>`) and Article schema. Avoid raw `<`, `{`, `}` in prose (MDX).
+
+## Privacy
+
+No accounts, analytics, ads or cookies. Pickups live only in the browser's localStorage.

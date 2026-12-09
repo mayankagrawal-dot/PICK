@@ -22,18 +22,6 @@ export const TRIGGERS: Trigger[] = [
   "Other",
 ];
 
-export const TRIGGER_EMOJI: Record<Trigger, string> = {
-  Boredom: "😐",
-  "Task switch": "🔀",
-  Notification: "🔔",
-  Waiting: "⏳",
-  Habit: "🔁",
-  "Quick check": "👀",
-  Stress: "😬",
-  "Focus break": "🎯",
-  Other: "➕",
-};
-
 export const EXPERIMENTS: string[] = [
   "Complete one 25-minute phone-down sprint.",
   "Keep your phone face-down during your next study session.",

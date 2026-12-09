@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34">
+  <style>
+    .tile{fill:#0E0E10}.p{stroke:#FAF7F2}.dot{fill:#D4FF3A;stroke:#FAF7F2}
+    @media (prefers-color-scheme: dark){.tile{fill:#F4F1EA}.p{stroke:#0E0E10}.dot{stroke:#0E0E10}}
+  </style>
+  <rect class="tile" x="0" y="4" width="30" height="30" rx="9"/>
+  <path class="p" d="M10.5 27V11.5h5.25a4.75 4.75 0 0 1 0 9.5H10.5" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="dot" cx="27" cy="7" r="5" stroke-width="2.5"/>
+</svg>

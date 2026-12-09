@@ -2,24 +2,272 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  background: theme("colors.bg");
-  color: theme("colors.ink");
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    @apply bg-lime text-[#0E0E10];
+  }
+
+  /* One consistent, highly visible focus ring for every interactive element. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-ink));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  kbd {
+    @apply inline-flex min-w-[1.6em] items-center justify-center rounded-[6px] border border-line/15 bg-surface px-1.5 font-sans text-[0.8em] font-semibold text-ink shadow-xs;
+  }
 }
 
-body {
-  -webkit-font-smoothing: antialiased;
+@layer components {
+  /* Soft film grain. A fixed, non-interactive layer rasterised once. */
+  .grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  [data-theme="dark"] .grain::before {
+    opacity: 0.06;
+    mix-blend-mode: soft-light;
+  }
+
+  /* Lime marker highlight that "draws" in from left to right. The marker is a
+     pseudo-element scaled with transform, so the animation runs on the
+     compositor and never repaints the page. */
+  .highlight {
+    position: relative;
+    isolation: isolate;
+    color: #0e0e10;
+    padding: 0 0.12em;
+    margin: 0 -0.04em;
+  }
+  .highlight::before {
+    content: "";
+    position: absolute;
+    inset: 16% 0 4% 0;
+    z-index: -1;
+    border-radius: 0.18em;
+    background: rgb(var(--c-lime));
+    transform-origin: left center;
+  }
+  .highlight-draw::before {
+    animation: highlight-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  }
+
+  /* Editorial typography for blog articles and legal pages. */
+  .prose-pick {
+    @apply max-w-prose text-body-lg text-ink/90;
+  }
+  .prose-pick > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-pick h2 {
+    @apply mt-16 font-display text-display-md text-ink;
+  }
+  .prose-pick h3 {
+    @apply mt-10 text-[1.25rem] font-semibold leading-snug tracking-tight text-ink;
+  }
+  .prose-pick h2 + *,
+  .prose-pick h3 + * {
+    margin-top: 0.75em;
+  }
+  .prose-pick a {
+    @apply font-medium text-ink underline decoration-lime decoration-[0.18em] underline-offset-[0.2em] transition-colors hover:decoration-ink;
+  }
+  .prose-pick strong {
+    @apply font-semibold text-ink;
+  }
+  .prose-pick ul,
+  .prose-pick ol {
+    @apply space-y-2 pl-6;
+  }
+  .prose-pick ul {
+    list-style: disc;
+  }
+  .prose-pick ol {
+    list-style: decimal;
+  }
+  .prose-pick li::marker {
+    @apply text-muted;
+  }
+  .prose-pick blockquote {
+    @apply border-l-4 border-lime pl-5 font-display text-display-md italic text-ink;
+  }
+  .prose-pick hr {
+    @apply my-12 border-line/10;
+  }
+  .prose-pick code {
+    @apply rounded-[6px] bg-sunken px-1.5 py-0.5 text-[0.9em];
+  }
+  .prose-pick table {
+    @apply w-full border-collapse text-small;
+  }
+  .prose-pick .table-wrap {
+    @apply overflow-x-auto rounded-lg border border-line/10;
+  }
+  .prose-pick th {
+    @apply bg-sunken px-4 py-3 text-left font-semibold text-ink;
+  }
+  .prose-pick td {
+    @apply border-t border-line/10 px-4 py-3 align-top;
+  }
 }
 
-.bg-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Theme toggle: show the icon for the mode you'd switch TO. Pure CSS, so no hydration flash. */
+.theme-icon-moon {
+  display: block;
+}
+.theme-icon-sun {
+  display: none;
+}
+[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: block;
+  }
 }
 
-kbd {
-  background: theme("colors.ink");
-  color: theme("colors.bg");
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-size: 11px;
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes highlight-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Scroll reveals (see components/motion/reveal.tsx). */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+[data-reveal-group] > [data-reveal]:nth-child(2) {
+  transition-delay: 80ms;
+}
+[data-reveal-group] > [data-reveal]:nth-child(3) {
+  transition-delay: 160ms;
+}
+[data-reveal-group] > [data-reveal]:nth-child(4) {
+  transition-delay: 240ms;
+}
+[data-reveal-group] > [data-reveal]:nth-child(5) {
+  transition-delay: 320ms;
+}
+[data-reveal-group] > [data-reveal]:nth-child(6) {
+  transition-delay: 400ms;
+}
+[data-reveal-group] > [data-reveal]:nth-child(7) {
+  transition-delay: 480ms;
+}
+[data-reveal-group] > [data-reveal]:nth-child(8) {
+  transition-delay: 560ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Streak extended: a brief lime glow + lift on the badge. */
+@keyframes streak-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgb(var(--c-lime) / 0.9);
+    transform: scale(1);
+  }
+  35% {
+    box-shadow: 0 0 0 8px rgb(var(--c-lime) / 0), 0 0 32px 6px rgb(var(--c-lime) / 0.55);
+    transform: scale(1.06);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(var(--c-lime) / 0);
+    transform: scale(1);
+  }
+}
+
+/* Native <dialog> entrance + backdrop. */
+dialog[open] {
+  animation: dialog-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+dialog::backdrop {
+  background: rgb(14 14 16 / 0.5);
+  backdrop-filter: blur(4px);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Respect reduced-motion everywhere: kill non-essential CSS motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
